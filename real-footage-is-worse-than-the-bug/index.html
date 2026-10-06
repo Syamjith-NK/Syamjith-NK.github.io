@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>I set out to detect melting AI video. Real footage measured worse. &mdash; Syamjith NK</title>
+<meta name="description" content="shotdrift measures a camera path out of the pixels alone. The feature it was built for does not work: real single-camera footage reached a structural residual of 1.06 where a cross-dissolve between two entirely different worlds read 0.358, so the melting-geometry check was removed rather than tuned.">
+<meta property="og:title" content="I set out to detect melting AI video. Real footage measured worse.">
+<meta property="og:description" content="shotdrift measures a camera path out of the pixels alone. The feature it was built for does not work: real single-camera footage reached a structural residual of 1.06 where a cross-dissolve between two entirely different worlds read 0.358, so the melting-geometry check was removed rather than tuned.">
+<meta property="og:type" content="article">
+<style>
+:root{ --ink:#16181d; --ink-2:#3f454d; --ink-3:#767d87; --line:#e3e6ea; --bg:#fbfbfa; --link:#0b5cd5; --code:#f2f3f5; }
+@media (prefers-color-scheme:dark){
+  :root{ --ink:#e8eaed; --ink-2:#b9c0c9; --ink-3:#767d87; --line:#282c33; --bg:#14161a; --link:#79aaff; --code:#1c1f25; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font:17.5px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:44rem;margin:0 auto;padding:clamp(28px,6vw,72px) clamp(20px,5vw,32px)}
+a{color:var(--link)}
+.back{font-size:14px;color:var(--ink-3);text-decoration:none}
+h1{font-size:clamp(28px,4.4vw,38px);line-height:1.18;letter-spacing:-.022em;margin:26px 0 10px}
+h2{font-size:21px;letter-spacing:-.012em;margin:44px 0 12px}
+.date{color:var(--ink-3);font-size:14.5px;margin:0 0 6px}
+p{color:var(--ink-2);margin:0 0 19px}
+strong{color:var(--ink)}
+code{background:var(--code);padding:.12em .34em;border-radius:4px;font-size:.9em;
+ font-family:ui-monospace,SFMono-Regular,Menlo,"Noto Naskh Arabic","Geeza Pro","Arial Unicode MS",monospace}
+pre{background:var(--code);padding:16px 18px;border-radius:8px;overflow-x:auto;margin:0 0 20px}
+pre code{background:none;padding:0;font-size:14px;line-height:1.55}
+pre code, code{font-variant-ligatures:none}
+blockquote{margin:0 0 20px;padding:2px 0 2px 18px;border-left:3px solid var(--line);color:var(--ink-2)}
+blockquote p:last-child{margin-bottom:0}
+table{border-collapse:collapse;width:100%;margin:0 0 22px;font-size:15.5px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--ink-3);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+ul{color:var(--ink-2);padding-left:22px;margin:0 0 19px}
+li{margin:0 0 8px}
+footer{margin-top:52px;padding-top:22px;border-top:1px solid var(--line);color:var(--ink-3);font-size:14.5px}
+</style><meta name="author" content="Syamjith NK">
+<link rel="canonical" href="https://syamjith-nk.github.io/real-footage-is-worse-than-the-bug/">
+<link rel="me" href="https://syamjithnk.com">
+<link rel="me" href="https://github.com/Syamjith-NK">
+<meta property="og:url" content="https://syamjith-nk.github.io/real-footage-is-worse-than-the-bug/">
+<meta property="article:author" content="Syamjith NK">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BlogPosting",
+ "headline": "I set out to detect melting AI video. Real footage measured worse.",
+ "description": "shotdrift measures a camera path out of the pixels alone. The feature it was built for does not work: real single-camera footage reached a structural residual of 1.06 where a cross-dissolve between two entirely different worlds read 0.358, so the melting-geometry check was removed rather than tuned.",
+ "url": "https://syamjith-nk.github.io/real-footage-is-worse-than-the-bug/",
+ "mainEntityOfPage": {
+  "@type": "WebPage",
+  "@id": "https://syamjith-nk.github.io/real-footage-is-worse-than-the-bug/"
+ },
+ "datePublished": "2026-10-06",
+ "dateModified": "2026-10-06",
+ "inLanguage": "en",
+ "author": {
+  "@type": "Person",
+  "name": "Syamjith NK",
+  "url": "https://syamjithnk.com",
+  "jobTitle": "Cinematographer and AI creative technologist",
+  "sameAs": [
+   "https://syamjithnk.com",
+   "https://github.com/Syamjith-NK",
+   "https://github.com/Syamjith-NK/shotdrift",
+   "https://huggingface.co/syamjithnk",
+   "https://pypi.org/project/arabic-lint/",
+   "https://pypi.org/project/arabic-tts-frontend/",
+   "https://stackoverflow.com/users/33097750/syamjith-nk"
+  ]
+ },
+ "publisher": {
+  "@type": "Person",
+  "name": "Syamjith NK",
+  "url": "https://syamjithnk.com",
+  "jobTitle": "Cinematographer and AI creative technologist",
+  "sameAs": [
+   "https://syamjithnk.com",
+   "https://github.com/Syamjith-NK",
+   "https://github.com/Syamjith-NK/shotdrift",
+   "https://huggingface.co/syamjithnk",
+   "https://pypi.org/project/arabic-lint/",
+   "https://pypi.org/project/arabic-tts-frontend/",
+   "https://stackoverflow.com/users/33097750/syamjith-nk"
+  ]
+ },
+ "isPartOf": {
+  "@type": "Blog",
+  "name": "Syamjith NK — writing",
+  "url": "https://syamjith-nk.github.io/"
+ }
+}
+</script>
+</head>
+<body><div class="wrap">
+<a class="back" href="/">&larr; Syamjith NK</a>
+<p class="date" style="margin-top:26px">6 October 2026 &middot; Syamjith NK</p>
+<h1>I set out to detect melting AI video. Real footage measured worse.</h1>
+
+<p>You hand a generative video model a camera move and it is under no obligation to deliver one. The
+usual check is a person watching sixty clips and forming an impression. So I wrote
+<a href="https://github.com/Syamjith-NK/shotdrift">shotdrift</a>, which measures the camera path out
+of the pixels instead: a grid of tiles tracked by phase correlation, one similarity transform fitted
+to all of them, and pan, zoom and roll falling out of the fit frame by frame. No metadata, no depth,
+no solve, because none of those come with the mp4.</p>
+
+<p>The headline feature was going to be the melting-background tell. Everyone who has looked at
+generated video knows it: geometry that invents itself between one frame and the next, a wall that
+reorganises while the camera passes it. A tool that fits one rigid camera to a scene has, in
+principle, exactly the right residual sitting there to catch it, because whatever the camera model
+cannot explain is the other half of the product.</p>
+
+<p><strong>That feature is not in the tool, and the reason is a number I did not expect.</strong></p>
+
+<h2>Real footage changes structure three times more than a literal dissolve</h2>
+
+<p>The measurement has to be comparable across clips, so the comparison frame is chosen adaptively:
+far enough away that the amount of warp between the two frames is the same every time, which keeps
+the resampling residue from being a function of how fast the shot happens to move. Then you measure
+what is left over.</p>
+
+<p>The validation material is real single-camera footage from live events, 720p and 1080p, 30p and
+50p, locked-off and operated, against synthetic controls built by cropping a textured plate so the
+fault in each one is known. The worst control I could build for this check was a cross-dissolve
+between two entirely different worlds, which is the limit case of invented geometry: every pixel in
+the frame is simultaneously two unrelated places.</p>
+
+<table>
+<thead><tr><th>clip</th><th>span residual</th></tr></thead>
+<tbody>
+<tr><td>real: stage camera, a 20-frame segment</td><td><strong>1.062</strong></td></tr>
+<tr><td>real: stage camera, a 25-frame segment</td><td>0.867</td></tr>
+<tr><td>real: stage camera, operated slow zoom</td><td>0.781</td></tr>
+<tr><td>real: panel with a vision mix</td><td>0.423</td></tr>
+<tr><td><strong>control: cross-dissolve between two different worlds</strong></td><td><strong>0.358</strong></td></tr>
+<tr><td>control: clean push-in</td><td>0.114</td></tr>
+<tr><td>control: clean pan</td><td>0.107</td></tr>
+</tbody>
+</table>
+
+<p>Read the order. Real footage is at the top. The thing the check exists to catch sits
+<em>below</em> all of it, closer to a clean synthetic push-in than to any real camera. The ordering
+is not marginal and it is not noise: it is reversed, by a factor of three.</p>
+
+<p>The explanation is obvious once you see the number, and it is the reason no amount of tuning
+rescues this. Real scenes are full of things that are not the camera. People walk through them. LED
+walls behind a stage change their entire content on a cue. A vision mix cuts the picture out from
+under you. All of that is structural change, and there is more of it in a normal event clip than
+there is in geometry that melts. The melting tell is a thing your eye catches instantly and a thing
+this measurement cannot distinguish from Tuesday.</p>
+
+<h2>Removed, not tuned, and the blind spot is pinned as a test</h2>
+
+<p>There is no threshold in either direction, so there is no version of this check worth shipping.
+It is deleted. What is in the repository instead is a
+<a href="https://github.com/Syamjith-NK/shotdrift/blob/main/calibration.md">calibration document</a>
+that records the distribution, states the failure, and keeps the dissolve control as a test.</p>
+
+<p>That last part matters more than the deletion. The dissolve under a locked-off camera comes back
+<code>clean</code>, and a test asserts that it keeps coming back <code>clean</code>. It looks
+backwards to pin your own blind spot as a passing test, but the alternative is worse: a known gap
+that nobody wrote down slowly becomes a false positive the first time somebody tightens an unrelated
+bound, and then the tool is quietly flagging dissolves for a reason nobody can reconstruct. A stated
+limitation with a test behind it stays a limitation. An unstated one turns into a mystery.</p>
+
+<p>The residual did not go to waste, either. Per-frame structural change is a poor melt detector and
+an excellent <em>cut</em> detector, which is the job it now does: real footage within a single shot
+reaches 0.36, and a transition that preserves some structure, a whip or a dissolve, spikes to
+between 1.7 and 8.6. Across a clean hard cut between unrelated shots nothing correlates at all, no
+camera can be fitted, and the value is <code>NaN</code>. The first version only tested for the
+spike, so it caught smeared transitions and walked straight past an ordinary cut.</p>
+
+<h2>Counting direction changes failed the same way</h2>
+
+<p>The second idea was reversals. If a camera move keeps changing its mind, something is wrong with
+it. This is the kind of metric that feels unarguable until you point it at material.</p>
+
+<table>
+<thead><tr><th>source</th><th>reversals</th></tr></thead>
+<tbody>
+<tr><td>real: stage camera, operated slow zoom</td><td><strong>27</strong></td></tr>
+<tr><td>real: panel with a vision mix</td><td>16</td></tr>
+<tr><td>control: a push-in that deliberately reverses twice</td><td><strong>3</strong></td></tr>
+</tbody>
+</table>
+
+<p>An operator riding a zoom rocker reverses constantly, because that is what holding a shot on a
+live subject looks like from the inside. The real material scores nine times worse than the
+deliberate fault. Normalising by clip length makes it worse rather than better, since the long
+clips are the operated ones. Two checks in, and both of my instincts about what "wrong" looks like
+had been contradicted by the same property of real footage.</p>
+
+<p>So reversals are still reported, labelled <code>(measured, not judged)</code>, and nothing is
+gated on them.</p>
+
+<h2>What survived is intent, and that is the actual lesson</h2>
+
+<p>Both dead checks were asking an unanswerable question: <em>is this video wrong?</em> The question
+that is answerable is narrower and more useful. <strong>Did the move you asked for happen?</strong></p>
+
+<pre><code>$ shotdrift pan_demo.mp4 --expect push-in
+
+  camera path
+    dominant move      pan
+    pan                0.7159 of frame width
+    zoom               1.000x
+    reversals          0  (measured, not judged)
+    incoherence        0.0000
+    confidence         0.98
+
+  asked for: push-in
+    NOT HELD - asked for push in / dolly in; zoom moved +0.0001, under the 0.02
+               floor - that move did not happen
+
+  no findings: the motion is consistent with one physical camera.</code></pre>
+
+<p>That clip is a perfectly good shot. Smooth, coherent, one physical camera, nothing wrong with it
+at all. It is also not the shot that was ordered: it pans, and the push-in never happened. Both
+things are true and they are reported separately, because they are different questions and they have
+different fixes.</p>
+
+<p>There are fourteen declared moves, and each is checked three ways, because the three failures are
+not the same failure: <strong>did it happen</strong> at all, <strong>was it the right way
+round</strong>, and <strong>was it held</strong>, or did a quarter of the travel run backwards. That
+last one is what the reversal count was reaching for all along, and it works here only because the
+declared move supplies the direction that makes "backwards" mean something. Without knowing what was
+asked for, a reversal is suspicious. With it, a reversal is measurable.</p>
+
+<p>The signs are camera-relative, which produced the silliest bug in the project. A camera panning
+right makes the picture move left, so <code>pan-right</code> expects a negative picture-x. I wrote
+those the intuitive way round, and a correctly measured, perfectly clean pan reported <em>"x went the
+other way"</em>. The measurement was right and the vocabulary was wrong, which took longer to see
+than if the measurement had simply been broken.</p>
+
+<h2>Silence on real footage is the requirement, and it costs you</h2>
+
+<p>Every bound in the tool was set by measuring eleven shots of real material and asserting that
+nothing fires. Not because real footage is well behaved, but because the first thing anyone does
+with a noisy alarm is stop reading it, so a threshold that flags genuine material has negative
+value.</p>
+
+<table>
+<thead><tr><th>metric</th><th>real max</th><th>soft at</th><th>broken at</th><th>headroom</th></tr></thead>
+<tbody>
+<tr><td><code>incoherence</code></td><td>0.00117</td><td>0.004</td><td>0.012</td><td>3.4x</td></tr>
+<tr><td><code>jerk</code></td><td>1.78</td><td>1.9</td><td>2.5</td><td><strong>1.07x</strong></td></tr>
+<tr><td><code>closure</code></td><td>0.0017</td><td>0.02</td><td>0.06</td><td>11.8x</td></tr>
+</tbody>
+</table>
+
+<p>Across the whole real set exactly one finding fires, a <code>soft</code> on a stage camera that
+genuinely reframed and came back, which is a true description of what that camera did.
+<code>soft</code> never fails a gate; it exists so a real camera with a person walking through it
+can be reported without being blocked.</p>
+
+<p>Two things in that table are worth saying out loud rather than rounding off. <code>jerk</code>
+has 7% of headroom, so a heavily operated long-lens shot could plausibly report
+<code>soft jerk</code> one day. And the <code>broken</code> bound for jerk sits at 2.5, where
+nothing in the set reaches, which means <strong>it has no positive control</strong>. It is a
+conservative bound, not a validated one, and a bound with no control behind it is a guess with a
+comment next to it. Writing that down is the only thing that stops it from being quoted later as
+though it were measured.</p>
+
+<h2>Three false positives, and two of them were one mistake</h2>
+
+<p>All three were found by pointing the tool at real footage rather than at fixtures, which is the
+only part of this process I would call non-negotiable. Fixtures tell you the code does what you
+wrote. Real material tells you what you wrote was the wrong thing.</p>
+
+<p>Two of the three shared a single root cause: <strong>a ratio whose denominator is legitimately
+zero on a static shot.</strong> A locked-off tripod was reported as <code>breathing 14.8x</code>,
+because net scale change on a static shot is genuinely zero and sub-pixel measurement noise divided
+by nothing is a large number. Sub-pixel jitter was reported as <code>wander</code> for the same
+reason, path length over a near-zero net. The fix in both cases is a floor on absolute travel, so
+the ratio is only consulted once something has visibly moved.</p>
+
+<p>Then I applied that fix inconsistently, which was its own small lesson.
+<code>wander</code> kept an extra condition requiring the net displacement to be below a floor, and
+that condition made it miss a control which travelled 0.74 of a frame width and ended 0.047 from
+where it started, which is precisely the fault wander is named after. The ratio plus a travel gate
+is sufficient. The leftover condition was redundant and harmful, and it survived review because it
+looked like part of the fix.</p>
+
+<p>The third was a 20-frame fragment between two cuts reported <code>broken</code> on
+<code>jerk</code>, a third derivative estimated from 19 samples. Shape is no longer judged below 16
+frame pairs.</p>
+
+<h2>The inverse error was worse</h2>
+
+<p>None of those three is the one I think about. <code>closure</code> is the tool's independent
+check: the per-frame chain says where frame <em>k</em> ended up by summing every step, and measuring
+frame 0 against frame <em>k</em> directly asks the same question using none of those steps. Where
+both are trustworthy they have to agree, which makes it a genuinely separate route to the same number
+rather than a second opinion from the same code.</p>
+
+<p>The first version believed any anchor it could compute. Once frame 0 and frame <em>k</em> barely
+overlap, the direct correlation does not fail. It returns a confident wrong answer. Measured on one
+clip at five surviving tiles and a fit residual a thousand times the clip's own, it reported
+<strong>+0.003 where the truth was +0.270</strong>. Taken at face value that is a catastrophic
+disagreement between the two routes, reported on a clip that is in fact perfect.</p>
+
+<p>A false positive wastes somebody's afternoon. This one would have told a person their good
+footage was broken, using the tool's most authoritative-sounding check, and the evidence that the
+measurement was worthless was sitting right there in the tile count. An anchor now has to earn the
+right to contradict the chain, and one that cannot is skipped and reported as not measurable.
+<strong>Cannot measure must never be reported as measured bad</strong>, and the failure mode is not
+that your tool is wrong, it is that your tool is wrong in a confident voice.</p>
+
+<h2>The limitation I cannot test my way out of</h2>
+
+<p>Here is the thing I would want pointed out if I were reading this. shotdrift exists because of
+generative video, and <strong>there is no generated video in its calibration set.</strong> Every clip
+is either real camera footage or a synthetic control with a known fault. So the bounds are validated
+for two claims, that they do not flag reality and that they name faults I deliberately built, and
+they are unvalidated against the specific failure modes of any particular generator. Eleven real
+shots is also a small sample, all from live-event cameras: no drone, no gimbal, no handheld
+documentary, no film scan.</p>
+
+<p>That is a real gap and it does not undermine the part that works, because the part that works is
+not a verdict about authenticity. It is a measurement of a camera path, plus a comparison against a
+move you declared. Both halves hold regardless of what produced the pixels, which is also why the
+same command runs on footage from a camera, a render, or somebody else's demo reel.</p>
+
+<p>The general shape, which is the only thing here I would carry to the next tool: the check I was
+most confident about before measuring is the one that died, and it died because <em>reality is
+noisier than the defect</em>. That is not a special property of video. Any time you plan to detect
+badness by measuring deviation, the honest first experiment is to measure how much the good material
+deviates, and be prepared for the answer to be "more". When it is, the fix is usually not a better
+threshold. It is a better question, and the better question nearly always involves somebody's
+declared intent, because intent is the only thing that tells you which deviations were supposed to be
+there.</p>
+
+<footer>
+The tool is <a href="https://github.com/Syamjith-NK/shotdrift">shotdrift</a> (MIT,
+<code>pip install git+https://github.com/Syamjith-NK/shotdrift</code>), and the measurements in this
+post are in its
+<a href="https://github.com/Syamjith-NK/shotdrift/blob/main/calibration.md">calibration&nbsp;document</a>,
+which <code>validate_real.py</code> re-derives. Python, numpy, pillow and ffmpeg; no OpenCV, no
+torch, no GPU, no network.
+<br>Written by <a rel="author me" href="https://syamjithnk.com">Syamjith NK</a>. The research, the measurements and the upstream patches behind this post are at <a href="https://syamjithnk.com/evidence">syamjithnk.com/evidence</a>.
+</footer>
+</div></body></html>

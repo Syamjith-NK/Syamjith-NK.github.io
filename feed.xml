@@ -2,8 +2,15 @@
 <rss version="2.0"><channel>
 <title>Syamjith NK</title>
 <link>https://syamjith-nk.github.io/</link>
-<description>Measured notes on Arabic text handling, and the upstream fixes that came out of them.</description>
+<description>Measured notes on Arabic text handling and on measuring video, and the tools and upstream fixes that came out of them.</description>
 <language>en</language>
+<item>
+  <title>I set out to detect melting AI video. Real footage measured worse.</title>
+  <link>https://syamjith-nk.github.io/real-footage-is-worse-than-the-bug/</link>
+  <guid>https://syamjith-nk.github.io/real-footage-is-worse-than-the-bug/</guid>
+  <pubDate>Tue, 06 Oct 2026 00:00:00 +0000</pubDate>
+  <description>A camera-path measurement tool for generative video, and the two checks that did not survive contact with real footage. 27 reversals on a real operated zoom against 3 in a deliberately broken control, and a melting-geometry residual ordered backwards by a factor of three.</description>
+</item>
 <item>
   <title>You already strip two of these three. That was the whole bug report.</title>
   <link>https://syamjith-nk.github.io/you-already-strip-two-of-these-three/</link>
