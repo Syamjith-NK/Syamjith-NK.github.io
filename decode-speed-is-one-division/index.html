@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decode speed is one division, and it contradicts most hardware advice &mdash; Syamjith NK</title>
+<meta name="description" content="Generating a token streams the weights through the memory bus once, so tokens per second is bandwidth divided by bytes per token. Measured on a base M4 mini: 21.3 tok/s on a 7B, which is 77% of the theoretical bus. The same arithmetic pins a 128 GB box at 5-6 t/s on a dense 70B while it reaches 66 t/s on a mixture-of-experts model.">
+<meta property="og:title" content="Decode speed is one division, and it contradicts most hardware advice">
+<meta property="og:description" content="Generating a token streams the weights through the memory bus once, so tokens per second is bandwidth divided by bytes per token. Measured on a base M4 mini: 21.3 tok/s on a 7B, which is 77% of the theoretical bus. The same arithmetic pins a 128 GB box at 5-6 t/s on a dense 70B while it reaches 66 t/s on a mixture-of-experts model.">
+<meta property="og:type" content="article">
+<style>
+:root{ --ink:#16181d; --ink-2:#3f454d; --ink-3:#767d87; --line:#e3e6ea; --bg:#fbfbfa; --link:#0b5cd5; --code:#f2f3f5; }
+@media (prefers-color-scheme:dark){
+  :root{ --ink:#e8eaed; --ink-2:#b9c0c9; --ink-3:#767d87; --line:#282c33; --bg:#14161a; --link:#79aaff; --code:#1c1f25; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font:17.5px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:44rem;margin:0 auto;padding:clamp(28px,6vw,72px) clamp(20px,5vw,32px)}
+a{color:var(--link)}
+.back{font-size:14px;color:var(--ink-3);text-decoration:none}
+h1{font-size:clamp(28px,4.4vw,38px);line-height:1.18;letter-spacing:-.022em;margin:26px 0 10px}
+h2{font-size:21px;letter-spacing:-.012em;margin:44px 0 12px}
+.date{color:var(--ink-3);font-size:14.5px;margin:0 0 6px}
+p{color:var(--ink-2);margin:0 0 19px}
+strong{color:var(--ink)}
+code{background:var(--code);padding:.12em .34em;border-radius:4px;font-size:.9em;
+ font-family:ui-monospace,SFMono-Regular,Menlo,"Noto Naskh Arabic","Geeza Pro","Arial Unicode MS",monospace}
+pre{background:var(--code);padding:16px 18px;border-radius:8px;overflow-x:auto;margin:0 0 20px}
+pre code{background:none;padding:0;font-size:14px;line-height:1.55}
+pre code, code{font-variant-ligatures:none}
+blockquote{margin:0 0 20px;padding:2px 0 2px 18px;border-left:3px solid var(--line);color:var(--ink-2)}
+blockquote p:last-child{margin-bottom:0}
+table{border-collapse:collapse;width:100%;margin:0 0 22px;font-size:15.5px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--ink-3);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+ul{color:var(--ink-2);padding-left:22px;margin:0 0 19px}
+li{margin:0 0 8px}
+footer{margin-top:52px;padding-top:22px;border-top:1px solid var(--line);color:var(--ink-3);font-size:14.5px}
+</style><meta name="author" content="Syamjith NK">
+<link rel="canonical" href="https://syamjith-nk.github.io/decode-speed-is-one-division/">
+<link rel="me" href="https://syamjithnk.com">
+<link rel="me" href="https://github.com/Syamjith-NK">
+<meta property="og:url" content="https://syamjith-nk.github.io/decode-speed-is-one-division/">
+<meta property="article:author" content="Syamjith NK">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BlogPosting",
+ "headline": "Decode speed is one division, and it contradicts most hardware advice",
+ "description": "Generating a token streams the weights through the memory bus once, so tokens per second is bandwidth divided by bytes per token. Measured on a base M4 mini: 21.3 tok/s on a 7B, which is 77% of the theoretical bus. The same arithmetic pins a 128 GB box at 5-6 t/s on a dense 70B while it reaches 66 t/s on a mixture-of-experts model.",
+ "url": "https://syamjith-nk.github.io/decode-speed-is-one-division/",
+ "mainEntityOfPage": {
+  "@type": "WebPage",
+  "@id": "https://syamjith-nk.github.io/decode-speed-is-one-division/"
+ },
+ "datePublished": "2026-10-08",
+ "dateModified": "2026-10-08",
+ "inLanguage": "en",
+ "author": {
+  "@type": "Person",
+  "name": "Syamjith NK",
+  "url": "https://syamjithnk.com",
+  "jobTitle": "Cinematographer and AI creative technologist",
+  "sameAs": [
+   "https://syamjithnk.com",
+   "https://github.com/Syamjith-NK",
+   "https://github.com/Syamjith-NK/shotdrift",
+   "https://huggingface.co/syamjithnk",
+   "https://pypi.org/project/arabic-lint/",
+   "https://pypi.org/project/arabic-tts-frontend/",
+   "https://stackoverflow.com/users/33097750/syamjith-nk"
+  ]
+ },
+ "publisher": {
+  "@type": "Person",
+  "name": "Syamjith NK",
+  "url": "https://syamjithnk.com",
+  "jobTitle": "Cinematographer and AI creative technologist",
+  "sameAs": [
+   "https://syamjithnk.com",
+   "https://github.com/Syamjith-NK",
+   "https://github.com/Syamjith-NK/shotdrift",
+   "https://huggingface.co/syamjithnk",
+   "https://pypi.org/project/arabic-lint/",
+   "https://pypi.org/project/arabic-tts-frontend/",
+   "https://stackoverflow.com/users/33097750/syamjith-nk"
+  ]
+ },
+ "isPartOf": {
+  "@type": "Blog",
+  "name": "Syamjith NK — writing",
+  "url": "https://syamjith-nk.github.io/"
+ }
+}
+</script>
+</head>
+<body><div class="wrap">
+<a class="back" href="/">&larr; writing</a>
+<h1>Decode speed is one division, and it contradicts most hardware advice</h1>
+<p class="date">8 October 2026 &middot; by <a rel="author me" href="https://syamjithnk.com">Syamjith NK</a></p>
+
+<p>I wanted a faster local model, so I measured the machine I already had instead of reading
+reviews. The answer turned out to be a single division, and it ruled out almost everything I was
+about to buy.</p>
+
+<pre><code>tokens/second  ~=  memory bandwidth / bytes read per token</code></pre>
+
+<p>Generating one token streams the weights through the memory bus once. That is very nearly the
+whole story for decode, and it means most of the headline numbers on a spec sheet do not decide
+the thing you are waiting for.</p>
+
+<h2>What I measured</h2>
+<p>Base M4 Mac mini, 16 GB, 10 cores, running a 7B at q4:</p>
+<table>
+<tr><th>measurement</th><th>value</th></tr>
+<tr><td>7B q4 decode</td><td><strong>21.3 to 21.5 tok/s</strong> (two runs, cold and warm)</td></tr>
+<tr><td>first token, cold</td><td><strong>18.47 s</strong></td></tr>
+<tr><td>first token, warm</td><td>0.01 s</td></tr>
+<tr><td>one 7B resident</td><td>4.31 GB</td></tr>
+<tr><td>swap after two queries</td><td><strong>5.65 GB used, 494 MB free</strong></td></tr>
+</table>
+
+<p>Three conclusions, none of them what I expected.</p>
+
+<p><strong>21.3 tok/s is roughly what this chip can ever do on a 7B.</strong> At the published
+120 GB/s, the equation predicts a ceiling of 120 / 4.31 = 27.8 t/s. I measured 21.3, which is 77%
+of the bus. No flag fixes that, because it is not a misconfiguration. It is also the sanity check
+worth doing before you trust any of the rest of this: a model of your own hardware that lands
+within a quarter of your own stopwatch is a model you can use to rule out a purchase.</p>
+
+<p><strong>The 18.47 s cold start is a swap symptom, not a loading problem.</strong> Keeping the
+model resident cannot help when there is no RAM to keep it in. What I actually felt as slowness
+was paging.</p>
+
+<p><strong>Capacity caps the model class, and that costs more than speed.</strong> A 32B at q4 is
+about 20 GB and simply will not load. The choice was never between a smarter model and a faster
+one; memory decides which models exist for you at all.</p>
+
+<h2>Where the division bites</h2>
+<table>
+<tr><th>box</th><th>bandwidth</th><th>dense 70B q4<br>(~40 GB/token)</th><th>30B MoE<br>(~2 GB active)</th></tr>
+<tr><td>M4 mini 16 GB</td><td>~120 GB/s (published)</td><td>cannot load</td><td>cannot load</td></tr>
+<tr><td>Strix Halo 128 GB</td><td>256 GB/s spec, <strong>~215 measured</strong> by third parties</td><td><strong>~5-6 t/s</strong></td><td><strong>66 t/s</strong> measured</td></tr>
+<tr><td>Mac Studio M4 Max 128 GB</td><td>546 GB/s (published)</td><td>~13 t/s (projected)</td><td>very fast</td></tr>
+<tr><td>Raspberry Pi 5</td><td>17.1 GB/s</td><td>no</td><td>1-2 t/s on an 8B</td></tr>
+</table>
+
+<p>A 128 GB box can be arithmetically pinned at 5 to 6 t/s on a dense 70B while loading it
+perfectly well. Capacity and speed are different purchases, and a spec sheet blurs them.</p>
+
+<p>Then the reversal that makes the whole thing interesting: <strong>the same box reaches 66 t/s on
+a mixture-of-experts model.</strong> An MoE reads only its active experts per token, so
+bytes-per-token collapses by an order of magnitude while the bandwidth sits exactly where it was.
+The hardware did not change. The divisor did.</p>
+
+<p>Which means "is this box fast enough" is not answerable without naming the architecture. The
+same machine on the same afternoon is slow for dense models and excellent for sparse ones.</p>
+
+<h2>Two caveats, because the arithmetic cuts both ways</h2>
+
+<p>The 21.3 tok/s, the 18.47 s, the 4.31 GB and the swap figures are mine, measured. The 120, 546
+and 17.1 GB/s figures are published vendor specs, the 215 GB/s is a third-party measurement, and
+any projected token rate scaling off those is an estimate. I have labelled them rather than
+quietly mixing them in with the things I ran.</p>
+
+<p>Second, and more useful: I found a published benchmark claiming about 12 t/s on a dense 70B on
+the 215 GB/s box, and I do not believe it. Forty GB per token into 215 GB/s is 5.4 t/s. A number
+that beats the memory bus by roughly two times needs an explanation, whether that is a smaller
+quant, a draft model or speculative decoding. If no explanation is offered, trust the division.
+The arithmetic is the floor, and the floor is the part you can check yourself.</p>
+
+<h2>What I would tell anyone sizing a box</h2>
+<ul>
+<li><strong>Do not buy cores.</strong> Decode is bandwidth-bound. Cores move prompt processing,
+which is generally not the part you are sitting and waiting for.</li>
+<li><strong>Buy memory before speed.</strong> Capacity decides which models exist for you.</li>
+<li><strong>Name the architecture before quoting a token rate.</strong> Dense and MoE are
+different questions on identical hardware.</li>
+<li><strong>Measure the machine you already own first.</strong> Mine told me the real constraint
+was swap, which nothing on my shortlist addressed and a free configuration change did.</li>
+</ul>
+
+<h2>One thing that has nothing to do with speed and cost me more time than any of it</h2>
+
+<p>No Apple-silicon Mac powers on from shutdown over the network. There is no IPMI, and
+wake-on-LAN only works from sleep, not from off. An x86 desktop does wake from S5. If a machine
+has to be recoverable remotely with nobody in the room, that is a hard architectural difference,
+and it was not on any spec comparison I read.</p>
+
+<footer>
+Every measured figure here was taken on my own hardware and is reproducible with
+<code>ollama</code> and <code>vm_stat</code>. Vendor specs and third-party measurements are
+labelled as such in the tables above.
+<br>Written by <a rel="author me" href="https://syamjithnk.com">Syamjith NK</a>. The research, the measurements and the upstream patches behind this writing are at <a href="https://syamjithnk.com/evidence">syamjithnk.com/evidence</a>.
+</footer>
+</div></body></html>

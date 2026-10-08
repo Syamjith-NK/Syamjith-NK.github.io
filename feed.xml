@@ -5,6 +5,13 @@
 <description>Measured notes on Arabic text handling and on measuring video, and the tools and upstream fixes that came out of them.</description>
 <language>en</language>
 <item>
+  <title>Decode speed is one division, and it contradicts most hardware advice</title>
+  <link>https://syamjith-nk.github.io/decode-speed-is-one-division/</link>
+  <guid>https://syamjith-nk.github.io/decode-speed-is-one-division/</guid>
+  <pubDate>Thu, 08 Oct 2026 00:00:00 +0000</pubDate>
+  <description>Generating a token streams the weights through the memory bus once, so tokens per second is bandwidth divided by bytes per token. On a base M4 mini that is 21.3 tok/s on a 7B, 77% of the theoretical bus. The same arithmetic pins a 128 GB box at 5-6 t/s on a dense 70B while it reaches 66 t/s on a mixture-of-experts model.</description>
+</item>
+<item>
   <title>I set out to detect melting AI video. Real footage measured worse.</title>
   <link>https://syamjith-nk.github.io/real-footage-is-worse-than-the-bug/</link>
   <guid>https://syamjith-nk.github.io/real-footage-is-worse-than-the-bug/</guid>
