@@ -182,15 +182,11 @@ depends on which pipeline last touched the text.</p>
 
 <p>This is the part I would have got wrong if I had stopped at the green check mark.</p>
 
-<p>SentencePiece&rsquo;s newest release is <strong>v0.2.2, published 12 July 2026</strong>. The fix
-landed on 22 September. Asking GitHub to compare the two puts the fix <strong>164 commits ahead of
-the tag, and zero behind</strong>, which is the machine-readable way of saying it is in no release
-at all. PyPI agrees: <code>pip install sentencepiece</code> today gets you 0.2.2, uploaded the same
-day in July, and it still passes U+061C straight through. &ldquo;Fixed&rdquo; describes the
-repository. It does not yet describe anything anyone runs.</p>
+<p><strong>Release update:</strong> At the time of writing, the fix was merged but not yet in v0.2.2.
+<a href="https://github.com/google/sentencepiece/releases/tag/v0.2.3#6-normalization">SentencePiece 0.2.3</a> shipped the change on 5 November 2026:
+<code>nmt_nfkc</code> maps the Arabic Letter Mark (<code>U+061C</code>) to a space, like LRM and RLM.</p>
 
-<p>That much is a waiting problem and it resolves itself on the next release. The second half does
-not. A SentencePiece model file does not reference a normalizer by name and look it up at load
+<p>Upgrading the library does not change the normalization rules in an existing model file. A SentencePiece model file does not reference a normalizer by name and look it up at load
 time; it carries one. The field is <code>precompiled_charsmap</code> in the model proto, described
 in the source as the <em>pre-compiled normalization rule</em>, and it is serialised into the
 <code>.model</code> file when the model is trained:</p>
@@ -199,10 +195,9 @@ in the source as the <em>pre-compiled normalization rule</em>, and it is seriali
 // Builder::GetPrecompiledCharsMap() or Builder::CompileCharsMap() method.
 optional bytes precompiled_charsmap = 2;</code></pre>
 
-<p>So every SentencePiece model that already exists keeps the normalizer it was trained with,
-permanently, no matter what version of the library loads it. The fix reaches models trained after
-it ships. It cannot reach mT5, or anything else already published, ever. Retraining is the only
-route, and nobody retrains a tokenizer over one invisible character.</p>
+<p>Models trained with the updated default rules pick up the fix. Loading an existing model
+with a newer library does not rewrite its embedded normalizer. The published mT5 tokenizer,
+for example, keeps the rules it shipped with.</p>
 
 <p>The general form is worth stating plainly, because I keep rediscovering it:
 <strong>reporting a bug upstream fixes the future, not the installed base.</strong> A rendering bug
@@ -330,7 +325,8 @@ once, and stopped one short.</p>
 <footer>
 The issue is <a href="https://github.com/google/sentencepiece/issues/1331">google/sentencepiece&nbsp;#1331</a>,
 fixed in <a href="https://github.com/google/sentencepiece/commit/c9e4719b27eba6848d6d525ff5e73ef101027ab3">c9e4719</a>
-by <a href="https://github.com/taku910">Taku&nbsp;Kudo</a> on 22 September 2026, and not yet in a release.
+by <a href="https://github.com/taku910">Taku&nbsp;Kudo</a> on 22 September 2026 and released in
+<a href="https://github.com/google/sentencepiece/releases/tag/v0.2.3#6-normalization">SentencePiece 0.2.3</a>.
 Earlier upstream work: <a href="https://github.com/py-pdf/pypdf/pull/4077">pypdf&nbsp;#4077</a>,
 <a href="https://github.com/matplotlib/matplotlib/pull/32263">matplotlib&nbsp;#32263</a> and
 <a href="https://github.com/python-pillow/Pillow/pull/9925">Pillow&nbsp;#9925</a>.
